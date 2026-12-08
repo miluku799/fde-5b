@@ -9,3 +9,4 @@ Decision is `APPROVED` or `REJECTED`. A rejection line is followed by the notes 
 owning agent.
 
 <!-- entries below -->
+2026-12-08 | viability | APPROVED | "yes"
