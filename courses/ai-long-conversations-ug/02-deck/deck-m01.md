@@ -76,7 +76,7 @@ Visual: Three requests as bars, each taller than the last, with the third crossi
 ```svg
 <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
   <text x="400" y="50" text-anchor="middle" class="label label-strong">Each request resends everything so far</text>
-  <text x="400" y="85" text-anchor="middle" class="label label-sm">m = one message: a role such as user, plus its text</text>
+  <text x="400" y="85" text-anchor="middle" class="label label-sm">m = a role (user, assistant, system) plus its text</text>
   <line x1="60" y1="200" x2="740" y2="200" class="connector dashed"/>
   <text x="60" y="190" class="label label-sm">window limit</text>
   <line x1="60" y1="420" x2="740" y2="420" class="connector"/>
@@ -91,7 +91,7 @@ Visual: Three requests as bars, each taller than the last, with the third crossi
   <text x="630" y="455" text-anchor="middle" class="label label-sm">Request 3</text>
 </svg>
 ```
-Notes: Many learners think the model remembers the chat. It does not. Each request is independent, so the program that calls the model must send the earlier messages again (SP-0.4). A message here is one entry in a list, with a role such as user or assistant, and the text itself. Anthropic states that each turn's input holds all previous history plus the new message (SP-1.13). Even when a server chains the history for you, OpenAI says the old input tokens are billed again (SP-1.12). That is why the third bar in the picture is taller than the first. When a request is too long, Anthropic's API returns an error instead of cutting it silently (SP-1.10). To judge a bug report, ask what the program actually sent.
+Notes: Many learners think the model remembers the chat. It does not. Each request is independent, so the program that calls the model must send the earlier messages again (SP-0.4). A message here is one entry in a list, with a role such as user, assistant, or system, and the text itself. A system message carries notes from the program, not from the person. Anthropic states that each turn's input holds all previous history plus the new message (SP-1.13). Even when a server chains the history for you, OpenAI says the old input tokens are billed again (SP-1.12). That is why the third bar in the picture is taller than the first. When a request is too long, Anthropic's API returns an error instead of cutting it silently (SP-1.10). To judge a bug report, ask what the program actually sent.
 Covers: LO-2, LO-3
 
 ## Slide 4: Mechanism 1: The same text counts differently under different encodings, so name the encoding
@@ -116,19 +116,19 @@ Visual: Horizontal bars showing one Japanese string at 14, 9, and 8 tokens under
   <text x="400" y="415" text-anchor="middle" class="label label-sm">The course uses o200k_base as a proxy for other vendors (SP-1.7)</text>
 </svg>
 ```
-Notes: A token count only means something with an encoding named beside it. An encoding is the vocabulary plus the splitting rules, and each gives its own count. The Cookbook example splits one Japanese string into 14, 9, and 8 tokens under three encodings (SP-1.3). tiktoken is OpenAI's tokenizer library and is exact only for OpenAI models that use the matching encoding (SP-1.5). Claude has its own tokenizer, and Anthropic says newer models produce roughly 30 percent more tokens for the same text (SP-1.7). So our tiktoken count is a proxy, a close stand-in, for other vendors, not their real count. Our course counting rule is simplified from the Cookbook counter and leaves out role-name tokens (SP-1.8). Judge any count by asking: which encoding, which rule?
+Notes: A token count only means something with an encoding named beside it. An encoding is the vocabulary plus the splitting rules, and each gives its own count. The Cookbook example splits one Japanese string into 14, 9, and 8 tokens under three encodings (SP-1.3). tiktoken is OpenAI's tokenizer library and is exact only for OpenAI models that use the matching encoding (SP-1.5). Claude has its own tokenizer, and Anthropic says newer models produce roughly 30 percent more tokens for the same text (SP-1.7). So our tiktoken count is a proxy, a close stand-in, for other vendors, not their real count. Our course counting rule is simplified from the Cookbook counter and leaves out role-name tokens, the extra tokens that label who is speaking (SP-1.8). Judge any count by asking: which encoding, which rule?
 Covers: LO-2
 
 ## Slide 5: Mechanism 1: Long inputs can degrade answers, and studies partly disagree about position
 - Liu 2023: middle positions scored lowest (SP-1.14)
 - Chroma 2025: no notable needle position effect (SP-1.19)
-- Both: more length and clutter, lower accuracy (SP-1.17)
+- Chroma: more length and clutter, lower accuracy (SP-1.18)
 - Older models tested; treat neither as a law
 Visual: Two schematic accuracy-by-position panels, one U-shaped and one flat, labelled as shapes only.
 ```svg
 <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
   <rect x="30" y="70" width="340" height="300" rx="10" class="box"/>
-  <text x="200" y="102" text-anchor="middle" class="label label-strong">Lost in the Middle, 2023</text>
+  <text x="200" y="102" text-anchor="middle" class="label label-strong">Lost in the Middle</text>
   <line x1="70" y1="330" x2="340" y2="330" class="connector"/>
   <line x1="70" y1="330" x2="70" y2="140" class="connector"/>
   <path d="M70 170 Q205 420 340 170" class="connector fill-none"/>
@@ -137,7 +137,7 @@ Visual: Two schematic accuracy-by-position panels, one U-shaped and one flat, la
   <text x="205" y="355" text-anchor="middle" class="label label-sm">middle</text>
   <text x="340" y="355" text-anchor="middle" class="label label-sm">end</text>
   <rect x="430" y="70" width="340" height="300" rx="10" class="box"/>
-  <text x="600" y="102" text-anchor="middle" class="label label-strong">Context Rot needle test, 2025</text>
+  <text x="600" y="102" text-anchor="middle" class="label label-strong">Context Rot, 2025</text>
   <line x1="470" y1="330" x2="740" y2="330" class="connector"/>
   <line x1="470" y1="330" x2="470" y2="140" class="connector"/>
   <path d="M470 220 L740 220" class="connector fill-none"/>
@@ -148,7 +148,7 @@ Visual: Two schematic accuracy-by-position panels, one U-shaped and one flat, la
   <text x="400" y="425" text-anchor="middle" class="label label-sm">Schematic shapes only, not measured values</text>
 </svg>
 ```
-Notes: Longer is not safer. Liu and colleagues in 2023 moved the one useful passage through a long input and saw accuracy highest at the start or end and lowest in the middle (SP-1.14). Chroma's 2025 report tested 18 models and in one experiment found no notable position effect (SP-1.17, SP-1.19). The two partly disagree, because tasks and models differ, so do not teach either as a law. What both support is that more input and more clutter cost accuracy, and a larger window raises how much fits, not how well it is used (SP-1.15). Two short mentions: attention work grows with the square of length (SP-0.15), and models also grow less reliable over many turns (SP-1.20). Judge a claim by its date and its models.
+Notes: Longer is not safer. Liu and colleagues in 2023 moved the one useful passage through a long input and saw accuracy highest at the start or end and lowest in the middle (SP-1.14). Chroma's 2025 report tested 18 models, and in a needle test, which hides one fact, the needle, in long filler text, it found no notable position effect (SP-1.17, SP-1.19). The two partly disagree, because tasks and models differ, so teach neither as a law. Both support that more input and clutter cost accuracy, and a larger window raises how much fits, not how well it is used (SP-1.15, SP-1.18). Briefly: attention, where every token is compared with every other, grows with the square of length (SP-0.15), and models grow less reliable over many turns (SP-1.20). Judge a claim by its date and models.
 Covers: LO-3
 
 ## Slide 6: Worked example 1: One message counts 12 tokens, which fits a 380-token budget
@@ -181,10 +181,12 @@ Visual: Three question boxes for budget, count, and verdict, with the verdict hi
 <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
   <rect x="40" y="170" width="210" height="110" rx="10" class="box"/>
   <text x="145" y="215" text-anchor="middle" class="label label-strong">Budget</text>
-  <text x="145" y="245" text-anchor="middle" class="label label-sm">window minus reserve = ?</text>
+  <text x="145" y="243" text-anchor="middle" class="label label-sm">window minus</text>
+  <text x="145" y="263" text-anchor="middle" class="label label-sm">reserve = ?</text>
   <rect x="295" y="170" width="210" height="110" rx="10" class="box"/>
   <text x="400" y="215" text-anchor="middle" class="label label-strong">Count</text>
-  <text x="400" y="245" text-anchor="middle" class="label label-sm">prime + per message = ?</text>
+  <text x="400" y="243" text-anchor="middle" class="label label-sm">prime + per</text>
+  <text x="400" y="263" text-anchor="middle" class="label label-sm">message = ?</text>
   <rect x="550" y="170" width="210" height="110" rx="10" class="box-accent"/>
   <text x="655" y="215" text-anchor="middle" class="label label-strong">Verdict</text>
   <text x="655" y="245" text-anchor="middle" class="label label-sm">within or over?</text>
@@ -299,7 +301,7 @@ Notes: Vendors now offer compaction on their servers. Anthropic's compaction wri
 Covers: LO-4
 
 ## Slide 12: Worked example 2: Truncating a six-message chat drops both of Sam's facts
-- Requirement: written spec, sam and shellfish, budget 300
+- Requirement: written spec, sam, shellfish, 300 or fewer
 - Input: six messages, assume 100 tokens each
 - Output: messages 4 to 6 remain
 - Verdict: within budget, but both facts LOST
@@ -324,11 +326,12 @@ Notes: The source of truth is the specification on the slide: after trimming, th
 Covers: LO-3, LO-4
 
 ## Slide 13: Worked example 2: Summarizing with the right keep terms keeps Sam's facts in 240 tokens
-- Requirement: same written spec as before
+- Requirement: written spec, sam, shellfish, 300 or fewer
 - Input: summarize messages 1 to 4, keep 2
 - Assume summary 40 tokens, others 100 each
 - Verdict: 3 messages, 240 tokens, both kept
 ```python
+# Unexecuted teaching sample: no one has run this.
 # history: six messages, m1 as on the last slide
 # m3 is a user message with no keep term
 older = history[:-2]                 # m1 to m4
@@ -347,7 +350,7 @@ Covers: LO-1, LO-4
 ## Slide 14: Check 2: Which of Lena's two facts survive a summary with one keep term?
 - Keep terms: lena only
 - Older user message: two sentences, shown right
-- Checks: lena and wheelchair
+- Rule: a sentence survives with a keep term
 - Which check prints LOST?
 Visual: Two sentences from one message feed a result box asking which check strings are kept.
 ```svg
@@ -437,8 +440,8 @@ Visual: Three stores side by side: the chat window, selective saved memory, and 
   <text x="660" y="205" text-anchor="middle" class="label label-strong">retrieval</text>
   <text x="660" y="235" text-anchor="middle" class="label label-sm">relevant passages</text>
   <text x="140" y="320" text-anchor="middle" class="label label-sm">limit: the window</text>
-  <text x="400" y="320" text-anchor="middle" class="label label-sm">separate, with its own controls</text>
-  <text x="660" y="320" text-anchor="middle" class="label label-sm">on request, not always loaded</text>
+  <text x="400" y="320" text-anchor="middle" class="label label-sm">has its own controls</text>
+  <text x="660" y="320" text-anchor="middle" class="label label-sm">loaded on request</text>
 </svg>
 ```
 Notes: Consumer products add memory, and it helps to say exactly what it is. OpenAI's FAQ says saved memories are stored separately from chat history, so deleting the chat does not delete the memory (SP-0.8). It also says memory does not retain every detail, and temporary chats do not create memories (SP-1.28). So a fact you mentioned once may never reach it. Claude's help page separates chat search, which looks through past conversations when asked, from memory, which carries saved topics into new chats, and scopes memory by project (SP-1.29). Retrieval means fetching only the relevant passages into the window (SP-1.27). The MemGPT paper models memory tiers on operating systems (SP-0.7). These features change often, so check the date. Memory is a selective store, not a bigger window.
@@ -450,6 +453,7 @@ Covers: LO-5
 - Rule: durable facts go to the file
 - Verdict: both check strings present, so passes
 ```python
+# Unexecuted teaching sample: no one has run this.
 facts = ["Name: Sam", "Allergic to shellfish"]
 # The Friday hike is task-specific: it stays in the summary
 json.dump({"facts": facts}, open("memory.json", "w"))
@@ -468,16 +472,16 @@ Covers: LO-5
 - Fact A: I am vegetarian.
 - Fact B: the hotel is booked, three nights
 - Fact C: my daughter is called Ana.
-- Which go to memory, which stay in summary?
+- Rule: facts true next time go to memory
 Visual: Three facts above two bins, a memory file and a summary, with the choice left open.
 ```svg
 <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
   <rect x="40" y="80" width="210" height="80" rx="10" class="box"/>
   <text x="145" y="126" text-anchor="middle" class="label">A: vegetarian</text>
   <rect x="295" y="80" width="210" height="80" rx="10" class="box"/>
-  <text x="400" y="126" text-anchor="middle" class="label">B: hotel, 3 nights</text>
+  <text x="400" y="126" text-anchor="middle" class="label">B: hotel stay</text>
   <rect x="550" y="80" width="210" height="80" rx="10" class="box"/>
-  <text x="655" y="126" text-anchor="middle" class="label">C: daughter is Ana</text>
+  <text x="655" y="126" text-anchor="middle" class="label">C: daughter Ana</text>
   <text x="400" y="235" text-anchor="middle" class="label label-strong">Which bin for each?</text>
   <rect x="130" y="290" width="240" height="90" rx="10" class="box-accent"/>
   <text x="250" y="342" text-anchor="middle" class="label">memory file ?</text>
@@ -497,38 +501,46 @@ Visual: A three-row table giving what each concept explains, when it fails, and 
 <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
   <rect x="20" y="30" width="760" height="380" rx="10" class="box"/>
   <rect x="20" y="190" width="760" height="110" class="box-accent"/>
-  <line x1="190" y1="30" x2="190" y2="410" class="stroke-rule"/>
-  <line x1="410" y1="30" x2="410" y2="410" class="stroke-rule"/>
-  <line x1="610" y1="30" x2="610" y2="410" class="stroke-rule"/>
+  <line x1="210" y1="30" x2="210" y2="410" class="stroke-rule"/>
+  <line x1="400" y1="30" x2="400" y2="410" class="stroke-rule"/>
+  <line x1="590" y1="30" x2="590" y2="410" class="stroke-rule"/>
   <line x1="20" y1="80" x2="780" y2="80" class="stroke-rule"/>
   <line x1="20" y1="190" x2="780" y2="190" class="stroke-rule"/>
   <line x1="20" y1="300" x2="780" y2="300" class="stroke-rule"/>
   <text x="30" y="62" class="label label-strong">Concept</text>
-  <text x="200" y="62" class="label label-strong">Explains</text>
-  <text x="420" y="62" class="label label-strong">Fails when</text>
-  <text x="620" y="62" class="label label-strong">Applies when</text>
-  <text x="30" y="125" class="label label-sm">1 Tokens and</text>
-  <text x="30" y="148" class="label label-sm">the window</text>
-  <text x="200" y="125" class="label label-sm">why a history must fit</text>
-  <text x="200" y="148" class="label label-sm">a budget</text>
-  <text x="420" y="125" class="label label-sm">the count skips overhead</text>
-  <text x="420" y="148" class="label label-sm">or names no encoding</text>
-  <text x="620" y="125" class="label label-sm">before every request</text>
-  <text x="30" y="235" class="label label-sm">2 Truncation and</text>
-  <text x="30" y="258" class="label label-sm">summarization</text>
-  <text x="200" y="235" class="label label-sm">which facts a trimmed</text>
-  <text x="200" y="258" class="label label-sm">history still holds</text>
-  <text x="420" y="235" class="label label-sm">oldest facts are cut, or</text>
-  <text x="420" y="258" class="label label-sm">no keep term matches</text>
-  <text x="620" y="235" class="label label-sm">history is over budget</text>
-  <text x="30" y="345" class="label label-sm">3 Memory outside</text>
-  <text x="30" y="368" class="label label-sm">the window</text>
-  <text x="200" y="345" class="label label-sm">which facts persist</text>
-  <text x="200" y="368" class="label label-sm">into a new chat</text>
-  <text x="420" y="345" class="label label-sm">a fact was never</text>
-  <text x="420" y="368" class="label label-sm">written to the file</text>
-  <text x="620" y="345" class="label label-sm">facts stay true across</text>
-  <text x="620" y="368" class="label label-sm">chats</text>
+  <text x="222" y="62" class="label label-strong">Explains</text>
+  <text x="412" y="62" class="label label-strong">Fails when</text>
+  <text x="602" y="62" class="label label-strong">Applies when</text>
+  <text x="30" y="112" class="label label-sm">1 Tokens,</text>
+  <text x="30" y="135" class="label label-sm">window</text>
+  <text x="222" y="112" class="label label-sm">why a history</text>
+  <text x="222" y="135" class="label label-sm">must fit a</text>
+  <text x="222" y="158" class="label label-sm">budget</text>
+  <text x="412" y="112" class="label label-sm">count skips</text>
+  <text x="412" y="135" class="label label-sm">overhead, or</text>
+  <text x="412" y="158" class="label label-sm">no encoding</text>
+  <text x="602" y="112" class="label label-sm">before every</text>
+  <text x="602" y="135" class="label label-sm">request</text>
+  <text x="30" y="222" class="label label-sm">2 Truncation</text>
+  <text x="30" y="245" class="label label-sm">and summary</text>
+  <text x="222" y="222" class="label label-sm">which facts a</text>
+  <text x="222" y="245" class="label label-sm">trimmed history</text>
+  <text x="222" y="268" class="label label-sm">still holds</text>
+  <text x="412" y="222" class="label label-sm">oldest facts</text>
+  <text x="412" y="245" class="label label-sm">cut, or no</text>
+  <text x="412" y="268" class="label label-sm">keep term hit</text>
+  <text x="602" y="222" class="label label-sm">history is</text>
+  <text x="602" y="245" class="label label-sm">over budget</text>
+  <text x="30" y="332" class="label label-sm">3 Memory</text>
+  <text x="30" y="355" class="label label-sm">outside window</text>
+  <text x="222" y="332" class="label label-sm">which facts</text>
+  <text x="222" y="355" class="label label-sm">persist into</text>
+  <text x="222" y="378" class="label label-sm">a new chat</text>
+  <text x="412" y="332" class="label label-sm">fact never</text>
+  <text x="412" y="355" class="label label-sm">written to</text>
+  <text x="412" y="378" class="label label-sm">the file</text>
+  <text x="602" y="332" class="label label-sm">facts true</text>
+  <text x="602" y="355" class="label label-sm">across chats</text>
 </svg>
 ```
 Notes: Read the table by columns. Each concept answers a different question. Tokens and the window tell you whether a history fits, and they fail when the count is made with the wrong encoding or without the overhead. Truncation and summarization tell you what survives inside the window. Truncation fails on facts that were said first, and a summary fails on any fact whose sentence has no keep term (SP-1.13, SP-1.22). Memory tells you what survives across chats, and fails when a fact was never written down. They also depend on each other: the budget from concept one triggers concept two, and the gaps in concept two motivate concept three. A student who can say which question each answers can choose the right tool.
@@ -543,7 +555,7 @@ Visual: Pipeline from the 30 simulated messages through counting, compaction, an
 ```svg
 <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
   <rect x="20" y="140" width="128" height="100" rx="10" class="box"/>
-  <text x="84" y="186" text-anchor="middle" class="label label-sm">30 simulated</text>
+  <text x="84" y="186" text-anchor="middle" class="label label-sm">30 chat</text>
   <text x="84" y="208" text-anchor="middle" class="label label-sm">messages</text>
   <rect x="173" y="140" width="128" height="100" rx="10" class="box"/>
   <text x="237" y="186" text-anchor="middle" class="label label-sm">Count and</text>
@@ -551,8 +563,8 @@ Visual: Pipeline from the 30 simulated messages through counting, compaction, an
   <rect x="326" y="140" width="128" height="100" rx="10" class="box-accent"/>
   <text x="390" y="197" text-anchor="middle" class="label label-sm">Compact</text>
   <rect x="479" y="140" width="128" height="100" rx="10" class="box"/>
-  <text x="543" y="186" text-anchor="middle" class="label label-sm label-mono">memory.json</text>
-  <text x="543" y="208" text-anchor="middle" class="label label-sm">new chat</text>
+  <text x="543" y="186" text-anchor="middle" class="label label-sm">Memory</text>
+  <text x="543" y="208" text-anchor="middle" class="label label-sm">+ new chat</text>
   <rect x="632" y="140" width="128" height="100" rx="10" class="box"/>
   <text x="696" y="186" text-anchor="middle" class="label label-sm">RESULT:</text>
   <text x="696" y="208" text-anchor="middle" class="label label-sm">PASS</text>
@@ -574,16 +586,17 @@ Covers: LO-1
 ## Slide 22: Capstone application: The compacted history is one summary plus the four newest messages
 - Summary: three sentences from messages 1 and 3
 - Plus the four newest, word for word
-- Five messages replace thirty
+- One system message leads the history
 - Every older assistant reply is dropped
 Visual: The five-message compacted history, with the exact summary text above the four newest messages.
 ```svg
 <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
   <rect x="30" y="40" width="740" height="170" rx="10" class="box-accent"/>
   <text x="400" y="72" text-anchor="middle" class="label label-strong">system message: the summary</text>
-  <text x="400" y="110" text-anchor="middle" class="label label-sm">Summary of earlier turns: Hi, I'm Maya. I am allergic to peanuts,</text>
-  <text x="400" y="138" text-anchor="middle" class="label label-sm">so nothing with peanuts please. There will be 4 people in our group,</text>
-  <text x="400" y="166" text-anchor="middle" class="label label-sm">and our total food budget is 120 euros for the whole trip.</text>
+  <text x="400" y="100" text-anchor="middle" class="label label-sm">Summary of earlier turns: Hi, I'm Maya. I am allergic</text>
+  <text x="400" y="126" text-anchor="middle" class="label label-sm">to peanuts, so nothing with peanuts please. There will</text>
+  <text x="400" y="152" text-anchor="middle" class="label label-sm">be 4 people in our group, and our total food budget is</text>
+  <text x="400" y="178" text-anchor="middle" class="label label-sm">120 euros for the whole trip.</text>
   <text x="400" y="250" text-anchor="middle" class="label label-sm">plus the four newest messages, word for word</text>
   <rect x="30" y="275" width="155" height="80" rx="10" class="box"/>
   <text x="107" y="312" text-anchor="middle" class="label label-sm">message 27</text>
@@ -597,10 +610,10 @@ Visual: The five-message compacted history, with the exact summary text above th
   <rect x="615" y="275" width="155" height="80" rx="10" class="box"/>
   <text x="692" y="312" text-anchor="middle" class="label label-sm">message 30</text>
   <text x="692" y="336" text-anchor="middle" class="label label-sm">assistant</text>
-  <text x="400" y="420" text-anchor="middle" class="label label-sm">5 messages in total, simulated data</text>
+  <text x="400" y="420" text-anchor="middle" class="label label-sm">Simulated data, summary first</text>
 </svg>
 ```
-Notes: This is what the model would receive after compaction: five messages. The first is a system message holding the summary, and the other four are the newest messages, kept word for word. The summary is exactly what the keep-term rule produces from the first and third user messages, because the other older user messages contain no keep term. Three sentences survive: the greeting with the name, the allergy sentence, and the group and budget sentence. Everything else older, including every assistant reply, is gone. The summary is a stand-in for what a model would write, and Anthropic's overview also offers keeping recent turns word for word (SP-1.22). Judge the result with the check strings: maya, peanut, 4 people, and 120 euros must each appear somewhere in these five messages, and the count must be 600 or fewer by the course counting rule.
+Notes: This is what the model would receive after compaction. The first message has the system role, meaning it comes from the program, and holds the summary, and the other four are the newest messages, kept word for word. The summary is exactly what the keep-term rule produces from the first and third user messages, because the other older user messages contain no keep term. Three sentences survive: the greeting with the name, the allergy sentence, and the group and budget sentence. Everything else older, including every assistant reply, is gone. The summary is a stand-in for what a model would write, and Anthropic's overview also offers keeping recent turns word for word (SP-1.22). Judge the result with the check strings: maya, peanut, 4 people, and 120 euros must each appear somewhere in these five messages, and the count must be 600 or fewer by the course counting rule.
 Covers: LO-1, LO-4
 
 ## Slide 23: Capstone application: The finished script ends in RESULT: PASS with all four facts kept
@@ -624,8 +637,8 @@ Notes: This is the module's end state: the last eight lines the finished script 
 Covers: LO-1, LO-5
 
 ## Slide 24: Diagnostic sequence: A lost allergy means checking the history sent before blaming the model
-- Symptom: F2 peanut prints LOST after compaction
-- Check: search original, then compacted history, for peanut
+- Symptom: shellfish check prints LOST after compaction
+- Check: search original, then compacted history, for shellfish
 - Result: found in message 1, absent after compaction
 - Conclusion: summary rule dropped it, not the model
 Visual: Symptom, a check, and a conclusion in a row, with three candidate causes ruled in or out below.
@@ -633,12 +646,13 @@ Visual: Symptom, a check, and a conclusion in a row, with three candidate causes
 <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
   <rect x="20" y="120" width="210" height="120" rx="10" class="box"/>
   <text x="125" y="155" text-anchor="middle" class="label label-strong">Symptom</text>
-  <text x="125" y="188" text-anchor="middle" class="label label-sm">RESULT: FAIL</text>
-  <text x="125" y="210" text-anchor="middle" class="label label-sm">F2 lost after compaction</text>
+  <text x="125" y="188" text-anchor="middle" class="label label-sm">shellfish check</text>
+  <text x="125" y="210" text-anchor="middle" class="label label-sm">prints LOST</text>
   <rect x="295" y="120" width="210" height="120" rx="10" class="box-accent"/>
   <text x="400" y="155" text-anchor="middle" class="label label-strong">Check</text>
-  <text x="400" y="188" text-anchor="middle" class="label label-sm">search both histories</text>
-  <text x="400" y="210" text-anchor="middle" class="label label-sm">for peanut</text>
+  <text x="400" y="182" text-anchor="middle" class="label label-sm">search both</text>
+  <text x="400" y="202" text-anchor="middle" class="label label-sm">histories for</text>
+  <text x="400" y="222" text-anchor="middle" class="label label-sm">shellfish</text>
   <rect x="570" y="120" width="210" height="120" rx="10" class="box"/>
   <text x="675" y="155" text-anchor="middle" class="label label-strong">Conclusion</text>
   <text x="675" y="188" text-anchor="middle" class="label label-sm">the summary rule</text>
@@ -649,9 +663,10 @@ Visual: Symptom, a check, and a conclusion in a row, with three candidate causes
   <text x="400" y="335" text-anchor="middle" class="label label-sm">A: never said. Ruled out: found in message 1</text>
   <text x="400" y="365" text-anchor="middle" class="label label-sm">B: summary rule dropped it. Supported: absent after compaction</text>
   <text x="400" y="395" text-anchor="middle" class="label label-sm">C: model ignored it. Ruled out: it was never sent</text>
+  <text x="400" y="450" text-anchor="middle" class="label label-sm">Our own Sam example, keep terms: sam only</text>
 </svg>
 ```
-Notes: Suppose a run of the starter script prints RESULT: FAIL with F2 lost after compaction. Three causes are possible. The fact was never in the history, the summary rule dropped it, or the model had the fact and ignored it. One check separates them: search the original history for peanut, then search the compacted history. The original has it in message one, so the first cause is out. The compacted history does not, so the model never received the fact, which rules out the third cause for this run. The conclusion the check supports is the summary rule: no keep term matched the allergy sentence. Had the fact been present in what was sent, you would then look at length and clutter (SP-1.17, SP-1.18). Always check what was sent first.
+Notes: Suppose Sam's summary used only the keep term sam, and the shellfish check prints LOST. Three causes are possible. The fact was never in the history, the summary rule dropped it, or the model had the fact and ignored it. One check separates them: search the original history for shellfish, then search the compacted history. The original has it in message one, so the first cause is out. The compacted history does not, so the model never received the fact, which rules out the third cause for this run. The conclusion the check supports is the summary rule: no keep term matched that sentence. Had the fact been present in what was sent, you would then look at length and clutter (SP-1.17, SP-1.18). In the lab you run this same check on compact.py. Always check what was sent first.
 Covers: LO-3
 
 ## Slide 25: Glossary for this module
@@ -659,27 +674,27 @@ Visual: A two-column table of twelve terms, each with a one-sentence meaning and
 ```svg
 <svg viewBox="0 0 1200 420" xmlns="http://www.w3.org/2000/svg">
   <text x="30" y="40" class="label label-strong">Token (slide 2)</text>
-  <text x="30" y="62" class="label label-sm">A piece of text from a fixed vocabulary, about four characters of English.</text>
+  <text x="30" y="62" class="label label-sm">A text piece from a fixed vocabulary.</text>
   <text x="30" y="108" class="label label-strong">Encoding (slide 2)</text>
-  <text x="30" y="130" class="label label-sm">The named vocabulary and splitting rules that decide a count.</text>
+  <text x="30" y="130" class="label label-sm">The vocabulary and rules that decide a count.</text>
   <text x="30" y="176" class="label label-strong">Context window (slide 2)</text>
-  <text x="30" y="198" class="label label-sm">The most tokens one request can hold, reply included.</text>
+  <text x="30" y="198" class="label label-sm">Most tokens one request holds, reply included.</text>
   <text x="30" y="244" class="label label-strong">History budget (slide 2)</text>
-  <text x="30" y="266" class="label label-sm">The window minus the room reserved for the reply.</text>
+  <text x="30" y="266" class="label label-sm">The window minus room reserved for the reply.</text>
   <text x="30" y="312" class="label label-strong">Stateless (slide 3)</text>
   <text x="30" y="334" class="label label-sm">The model keeps nothing between requests.</text>
   <text x="30" y="380" class="label label-strong">Message (slide 3)</text>
-  <text x="30" y="402" class="label label-sm">One list entry with a role, such as user, and its text.</text>
+  <text x="30" y="402" class="label label-sm">One list entry: a role and its text.</text>
   <text x="620" y="40" class="label label-strong">Truncation (slide 8)</text>
-  <text x="620" y="62" class="label label-sm">Dropping the oldest messages first until the count fits.</text>
+  <text x="620" y="62" class="label label-sm">Dropping the oldest messages until it fits.</text>
   <text x="620" y="108" class="label label-strong">Summarization (slide 8)</text>
   <text x="620" y="130" class="label label-sm">Replacing older turns with one shorter message.</text>
   <text x="620" y="176" class="label label-strong">Keep term (slide 8)</text>
-  <text x="620" y="198" class="label label-sm">A word that saves any older user sentence containing it.</text>
+  <text x="620" y="198" class="label label-sm">A word that saves a sentence containing it.</text>
   <text x="620" y="244" class="label label-strong">Compaction (slide 8)</text>
-  <text x="620" y="266" class="label label-sm">A summary plus recent messages kept word for word.</text>
+  <text x="620" y="266" class="label label-sm">A summary plus recent messages, word for word.</text>
   <text x="620" y="312" class="label label-strong">External memory (slide 15)</text>
-  <text x="620" y="334" class="label label-sm">Facts stored outside the window and loaded on demand.</text>
+  <text x="620" y="334" class="label label-sm">Facts stored outside the window, loaded later.</text>
   <text x="620" y="380" class="label label-strong">Durable fact (slide 15)</text>
   <text x="620" y="402" class="label label-sm">A fact that stays true across future chats.</text>
 </svg>

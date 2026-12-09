@@ -17,7 +17,7 @@ Running case for the whole quiz: Maya's simulated hiking-trip chat has 30 messag
 
 <!-- item: Q1 | outcome: LO-2 | difficulty: basic -->
 
-In the lab, `check_tokens.py` encodes the text `tiktoken is great!` with tiktoken and the `o200k_base` encoding. A token is a piece of text from a fixed vocabulary. The script prints `6`, then `True`. The `True` comes from decoding the token list and comparing it with the original text. Which statement is right?
+In the lab, `check_tokens.py` encodes the text `tiktoken is great!` with tiktoken and the `o200k_base` encoding. A token is a piece of text from a fixed vocabulary. The Cookbook reports 6 tokens for this text under `o200k_base`, and the tiktoken README describes encoding as reversible, so decoding the list is expected to give back the same text (`True`). No one has run the script here. Which statement is right?
 
 A. The text has three words, so six tokens means something went wrong, because one word is always one token.
 B. Six is the count for this text under `o200k_base` only. Another encoding or another vendor's tokenizer can give a different count, so you report the encoding with the number.
@@ -61,7 +61,7 @@ D. The answers will be better, because more history gives the model more context
 
 <!-- item: Q5 | outcome: LO-4 | difficulty: basic -->
 
-First-in-first-out truncation drops the oldest message, one at a time, until the count is 600 or fewer. F1 and F2 sit in message 1. F3 and F4 sit in message 3. Messages 5 to 30 alone already count 926 tokens or more by the course counting rule. After truncation, which of F1 to F4 are still in the history?
+First-in-first-out truncation drops the oldest message, one at a time, until the count is 600 or fewer. F1 and F2 sit in message 1. F3 and F4 sit in message 3. Messages 5 to 30 alone already count 926 tokens or more by the course counting rule (from the data rules, counting at least one token per word). After truncation, which of F1 to F4 are still in the history?
 
 A. All four, because only the oldest few messages are removed.
 B. F1 and F2 only, because a name and an allergy are the most important facts.
@@ -98,17 +98,12 @@ D. The allergy is surely kept, because vendor summaries always keep the facts th
 
 **Requirement:** The source of truth is the written specification of the capstone. Requirement 3: after compaction, the history is within the 600-token budget (600 or fewer is within, 601 is over) and contains all four facts F1 to F4. Requirement 4: `memory.json` holds F1 and F2, and the first message of a new chat contains both.
 
-Unexecuted teaching sample: no one has run this script. The counts `<n1>`, `<n2>`, `<n3>`, and `<n4s>` are placeholders. The other characters are exact, and the starter `compact.py` is the script that prints them.
+Unexecuted teaching sample: no one has run this script. The counts `<n1>` and `<n4s>` are placeholders. The other characters are exact, and the starter `compact.py` is the script that prints them. The truncation lines are left out of this excerpt.
 
 ```text
 Encoding: o200k_base
 History budget: 600 tokens (window 800 minus 200 reserved for the reply)
 Original: 30 messages, <n1> tokens, OVER budget
-Truncation: 30 -> <n2> messages, <n3> tokens, within budget
-  F1 maya: LOST
-  F2 peanut: LOST
-  F3 4 people: LOST
-  F4 120 euros: LOST
 Compaction: 30 -> 5 messages, <n4s> tokens, within budget
   F1 maya: kept
   F2 peanut: LOST
@@ -147,6 +142,6 @@ Which of the four belong in a memory file that future chats load, and which can 
  
 ## Predict and reflect
 
-**Predict.** Before you run Step 3 of the lab, write which of F1 to F4 you expect to print `LOST` in the Compaction block of the starter, and why.
+**Predict.** Before you run the Step 4 empty-list experiment (`MEMORY_FACTS = []`), write what you expect the last two output lines to say, and why.
 
 **Reflect.** After the step, write what actually happened and whether your prediction held. Neither answer is graded for being right.

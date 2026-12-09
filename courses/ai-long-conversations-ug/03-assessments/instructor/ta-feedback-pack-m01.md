@@ -24,7 +24,7 @@ the quiz and the lab. This pack helps a TA coach a learner. It does not grade an
 | Q5 | LO-4 | Predicting what first-in-first-out truncation keeps | Truncation reads no content. Ask which messages come first in the list, and how many must go before the count reaches the limit. |
 | Q6 | LO-1 | Applying the keep-term rule by hand to messages 1 and 3 | The rule works on sentences, not on whole messages and not on single words. Split each message into sentences first, then test each sentence against the terms. |
 | Q7 | LO-4 | Comparing a readable summary with an unreadable one, and what that means for checking a fact | Learners treat "unreadable" and "lossy" as the same thing. Ask what you can check in each case, and what you cannot. |
-| Q8 | LO-3 | Judging output against a written requirement, and locating the cause | Learners test every printed line against the requirement, including lines the requirement does not cover. Reread which block the requirement is about. Then ask whether the model ran at all in this lab. |
+| Q8 | LO-3 | Judging output against a written requirement, and locating the cause | Learners can mix up two separate requirements when both are partly met. Reread which requirement each printed line speaks to. Then ask whether the model ran at all in this lab. |
 | Q9 | LO-5 | Explaining what a memory file does for a fact | The word "memory" is shared by products and by this script, and the two work differently. Ask what in the script puts the file's text into the next request. |
 | Q10 | LO-5 | Using the course's test for memory versus summary in a new setting | Learners copy the position or the names of the capstone facts. Ask what question the lab used to decide, then apply that question to each of the four statements. |
 
@@ -58,7 +58,7 @@ files, and reading the learner's notes.
 - Q5: "Which messages sit first in the list? Can the loop stop before they are gone?"
 - Q6: "Write each sentence of message 1 on its own line. For each one, does it contain any term on the list?"
 - Q7: "Which of the two summaries can you search for a word? What do you have left to rely on when you cannot?"
-- Q8: "Which block does the requirement talk about? Was a model called anywhere in this lab?"
+- Q8: "Which requirement does each printed line speak to? Was a model called anywhere in this lab?"
 - Q9: "In `compact.py`, which line reads the file? What would happen without that line?"
 - Q10: "What question did the lab ask about each fact before choosing memory or summary? Ask it of each of these four."
 - Step 2: "Which message numbers does the loop remove first? Count how many must go before the total can reach the limit."

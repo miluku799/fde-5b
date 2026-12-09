@@ -51,7 +51,7 @@ Read this before you run anything. The specification below is the source of trut
 3. After compaction, the history is within budget and contains all four facts F1 to F4.
 4. `memory.json` holds F1 and F2, and the first message of a new chat contains both.
 
-**Planted defect:** The starter `compact.py` has one defect, in how the summary rule is configured (the `KEEP_TERMS` list near the top of the file). As shipped, the compacted history breaks requirement 3 for one of the four facts. You are not told which fact or which term. You find out in Step 3 by checking, not by trusting this paragraph.
+**Planted defect:** The starter `compact.py` has one defect, in how the summary rule is configured (the `KEEP_TERMS` list near the top of the file). As shipped, the compacted history breaks requirement 3 for one of the four facts. This paragraph does not say which fact or which term. Find out in Step 3 by checking. Data 3 (the full fix) and Data 4 (the expected outputs, including the failing Variants B and C) are answer keys that sit in the lab data for reference. Do not open them before the step that uses them: Data 4 Variant A only after Step 1, Variants B and C only after your own prediction in Step 3 and Step 4, and Data 3 only after Step 3.
 
 **Requirement it violates:** Requirement 3 of the written specification above: after compaction, F1 to F4 are all present.
 
@@ -113,7 +113,7 @@ The four named facts, each checked as a case-insensitive substring of the joined
 
 Save this as `compact.py`. It is complete and runs as it stands. The course counting rule in `count_tokens` is simplified from the OpenAI Cookbook chat counter (SP-1.8). It adds three tokens per message and three to prime the reply. It leaves out the role-name tokens a real chat request adds, so treat the count as an estimate.
 
-The summarizer is deterministic and offline. It stands in for a summary a model would write. It scans only the user messages in the older part of the history, splits each into sentences after `.`, `!`, or `?` followed by whitespace, and keeps every sentence that contains a keep term, ignoring case. It returns one message with role `system`.
+The summarizer is deterministic and offline. It stands in for a summary a model would write. It scans only the user messages in the older part of the history, splits each into sentences after `.`, `!`, or `?` followed by whitespace, and keeps every sentence that contains a keep term, ignoring case. It returns one message with role `system`. A system message carries instructions or context from the program rather than from the user.
 
 ```python
 import json
@@ -525,7 +525,7 @@ History budget: 600 tokens (window 800 minus 200 reserved for the reply)
 Original: 30 messages, <n1> tokens, OVER budget
 ```
 
-Your `<n1>` prints as a real number. The data rules guarantee it is at least 926, so it is over 600. Failing: `Original: 29 messages` (or any count other than 30) means `conversation.json` lost or gained a message. `within budget` on line three with 30 messages means a message was shortened when you pasted it.
+Your `<n1>` prints as a real number. It is at least 926 if each word costs at least one token (an inference from SP-1.3), so it is over 600. Failing: `Original: 29 messages` (or any count other than 30) means `conversation.json` lost or gained a message. `within budget` on line three with 30 messages means a message was shortened when you pasted it.
 **Interpretation:** A pass proves you can count tokens with a named encoding and that the 600-token budget is a fixed number (800 minus 200). The boundary matters: 600 is within budget and 601 is over. A pass does not prove the count matches what any vendor's API would bill. The counting rule is a simplified estimate (SP-1.8), tiktoken is exact only for OpenAI models that use `o200k_base`, and Claude counts differently (SP-1.7). Anthropic states that its newer tokenizer produces roughly 30 percent more tokens for the same text than earlier models (SP-1.7). Next, find out which messages a first-in-first-out rule throws away.
 **Recovery:** If a file is wrong, overwrite it with the Data section again. If `conversation.json` fails to load, see the troubleshooting table. If the encoding will not load, repeat Step 0 with the network on.
 **Why this matters:** A "forgotten" fact is often a counting problem in disguise, and you cannot reason about it until you can count what you send. The budget is an input to every later decision in this lab. Naming the encoding is the habit that stops two tools from quietly disagreeing about the same text.
@@ -538,7 +538,7 @@ Your `<n1>` prints as a real number. The data rules guarantee it is at least 926
 **Time:** 8 minutes
 **Starting state:** Your folder holds `conversation.json`, `compact.py` (the starter), and `check_tokens.py`. Step 1 ran without error. Confirm with `python compact.py` printing `Original: 30 messages`.
 **Task:** Run the starter and read the Truncation block (lines four to eight). End state: you can say which messages truncation removed, which facts it lost, and why, without reading the code.
-**Prediction:** Truncation drops the oldest message, one at a time, until the count is 600 or fewer. Write down: (a) for each of F1 to F4, `kept` or `LOST`; (b) the largest number of messages that can remain, using the fact that messages 5 to 30 alone cost at least 926 tokens; (c) where in `conversation.json` each fact lives (give the message number).
+**Prediction:** Truncation drops the oldest message, one at a time, until the count is 600 or fewer. Write down: (a) for each of F1 to F4, `kept` or `LOST`; (b) the largest number of messages that can remain, using the bound that messages 5 to 30 alone cost at least 926 tokens if each word costs at least one token (an inference from SP-1.3); (c) where in `conversation.json` each fact lives (give the message number).
 **Action:**
 
 1. Open `conversation.json` and find which message number holds each of F1 to F4.

@@ -14,7 +14,7 @@ Instructor only. Never copy into the student tree. A person marks every item. No
 ## Q1 - Answer: B
 
 - A: a student choosing this thinks a token is a word, so six tokens for three words looks like an error (misconception "a token is a word"; SP-1.1, SP-1.3).
-- **B is correct.** The count is the length of the list `encode()` returns for that encoding (SP-1.4). Counts differ by encoding and vendor, so the encoding is named with the number (SP-1.3, SP-1.5, SP-1.7). The `True` is the decode round trip: encoding is reversible and lossless (SP-1.2).
+- **B is correct.** The count is the length of the list `encode()` returns for that encoding (SP-1.4). Counts differ by encoding and vendor, so the encoding is named with the number (SP-1.3, SP-1.5, SP-1.7). The `True` is the expected decode round trip: encoding is reversible and lossless (SP-1.2). The item attributes the 6 to the Cookbook, and no one has run the script.
 - C: a student choosing this thinks two tokenizers give the same count for the same text (SP-1.3, SP-1.7).
 - D: a student choosing this thinks `len(encode(text))` includes the chat overhead. The overhead of 3 per message and 3 for priming is added by the counting rule, not by `encode` (SP-1.8). With the rule, two such messages count 3 + (3 + 6) + (3 + 6) = 21, never 6.
 
@@ -45,7 +45,7 @@ Boundary check: the item claims "can be worse", not "always worse".
 
 ## Q5 - Answer: D
 
-- A: a student choosing this thinks truncation trims only a little. Messages 5 to 30 alone count 926 or more, which is over 600, so more than the first four messages must go.
+- A: a student choosing this thinks truncation trims only a little. Messages 5 to 30 alone count 926 or more (an inference: the data rules fix the word counts and each word costs at least one token, SP-1.3), which is over 600, so more than the first four messages must go.
 - B: a student choosing this thinks truncation keeps important facts. It is blind to content and drops the oldest first (SP-1.13).
 - C: a student choosing this thinks only message 1 goes first and message 3 survives. Messages 1 to 4 are all older than message 5, and the loop cannot stop before they are all gone.
 - **D is correct.** Even with messages 1 to 4 removed, the remaining history counts 926 or more, so the loop keeps dropping. F1 and F2 (message 1) and F3 and F4 (message 3) are all gone. This matches the lab Truncation block, four `LOST` lines (SP-1.13).
@@ -76,9 +76,9 @@ Do not state or test any claim about what ChatGPT or claude.ai do to old turns (
 Source of truth: a written specification, the capstone spec.
 Requirement quoted from the item: "after compaction, the history is within the 600-token budget (600 or fewer is within, 601 is over) and contains all four facts F1 to F4".
 Model answer: Requirement 3 fails for F2. The lines that show it are `F2 peanut: LOST` in the Compaction block and `RESULT: FAIL (F2 lost after compaction)`. The Compaction line prints `within budget`, so the budget half of requirement 3 holds. Requirement 4 holds: the new chat line reads `F1 and F2 present`. The fact was in the original history (message 1), and it is missing from the history sent after compaction, so the cause is the summary rule (no keep term matches the allergy sentence), not the model. This lab makes no model call.
-Boundary check: the four `LOST` lines in the Truncation block are not a failure of the specification. Requirement 3 applies to the compacted history, and the spec sets no fact requirement for truncation. A learner who fails the run for the truncation lines has misread the requirement. The new chat holding F2 in memory does not satisfy requirement 3 either, because that is a different history.
+Boundary check: the new chat holding F2 in memory does not satisfy requirement 3, because the new chat is a different history from the compacted one. A learner who passes the run because `F1 and F2 present` appears has confused requirement 4 with requirement 3. The Truncation lines are deliberately left out of the excerpt so Q5 is not answered on the page.
 Accept as "does not prove" any one of: the assistant would answer well once the fix is made (no model is called); the count equals a vendor's count (the counting rule is an estimate, SP-1.8; the counts are placeholders); that no other useful sentence was dropped; which keep term is the right fix.
-Marking note: the output is the lab's Variant B, an unexecuted teaching sample, and the item shows placeholders as the lab does. No invented numbers appear.
+Marking note: the output is the lab's Variant B with the Truncation block removed, an unexecuted teaching sample, and the item shows placeholders as the lab does. The quiz Predict prompt now targets the Step 4 empty-list run, which Q8 does not show. No invented numbers appear.
 
 ## Q9 - Answer: B
 
