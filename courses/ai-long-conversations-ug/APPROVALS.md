@@ -10,3 +10,4 @@ owning agent.
 
 <!-- entries below -->
 2026-12-08 | viability | APPROVED | "yes"
+2026-12-08 | syllabus | APPROVED | "yes"
